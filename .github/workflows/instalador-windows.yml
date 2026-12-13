@@ -68,7 +68,7 @@ jobs:
           "$hash  $($instalador.Name)" | Set-Content "$($instalador.FullName).sha256"
           Write-Host "Instalador: $($instalador.Name) ($([math]::Round($instalador.Length/1MB,1)) MB) SHA256 $hash"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: assistente-pessoal-instalador-windows
           path: |
