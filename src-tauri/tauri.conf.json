@@ -1,0 +1,76 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Assistente Pessoal",
+  "version": "0.2.0",
+  "identifier": "ao.assistente.pessoal",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Assistente Pessoal",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 840,
+        "minHeight": 600,
+        "center": true,
+        "decorations": false,
+        "transparent": false,
+        "resizable": true,
+        "visible": true
+      }
+    ],
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$HOME/**",
+          "$HOME/.assistente-pessoal/**"
+        ]
+      },
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost blob: data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost asset: http://asset.localhost; font-src 'self' data:; frame-src 'self' asset: http://asset.localhost pi-artifact: http://pi-artifact.localhost; media-src 'self' asset: http://asset.localhost blob:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "deb",
+      "appimage"
+    ],
+    "category": "Utility",
+    "shortDescription": "Assistente pessoal de IA no teu computador",
+    "longDescription": "Assistente pessoal de IA para conversar, organizar o dia e usar o computador, com o motor Pi incluído. Sem terminal.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "resources/pi-extensions/desktop-browser/": "pi-extensions/desktop-browser/",
+      "resources/pi-extensions/pi-vida/": "pi-extensions/pi-vida/",
+      "../pi-extensions/pi-desktop-plan/package.json": "pi-extensions/pi-desktop-plan/package.json",
+      "../pi-extensions/pi-desktop-plan/index.ts": "pi-extensions/pi-desktop-plan/index.ts",
+      "resources/pi-runtime/": "pi-runtime/",
+      "resources/pi-packages/": "pi-packages/"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Portuguese"
+        ],
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}

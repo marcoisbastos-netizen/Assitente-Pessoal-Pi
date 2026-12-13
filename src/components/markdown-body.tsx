@@ -1,0 +1,101 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { Check, Copy, SquareTerminal } from "lucide-react";
+import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
+import { Button } from "@/components/ui/button";
+import { MODO_PROGRAMADOR } from "@/lib/modo-programador";
+import { snippetKind } from "@/lib/terminal-snippets";
+import { appStore } from "@/stores/app-store";
+import { browserStore } from "@/stores/browser-store";
+import { terminalStore } from "@/stores/terminal-store";
+
+function Code({ className, children, ...props }: React.ComponentProps<"code">) {
+  const [copied, setCopied] = useState(false);
+  const text = String(children ?? "").replace(/\n$/, "");
+  const block = Boolean(className?.includes("language-")) || text.includes("\n");
+  if (!block)
+    return (
+      <code className="inline-code" {...props}>
+        {children}
+      </code>
+    );
+  const language = /language-([\w+-]+)/.exec(className ?? "")?.[1];
+  // Correr código no terminal é da base, para programadores: escondido.
+  const runnable = MODO_PROGRAMADOR && snippetKind(language) !== null;
+  return (
+    <div className={runnable ? "code-block runnable" : "code-block"}>
+      {runnable && (
+        <Button
+          className="code-run"
+          variant="ghost"
+          size="compact"
+          aria-label="Run in terminal"
+          title="Paste into a terminal to review and run"
+          onClick={() => {
+            const projectId = appStore.getSnapshot().activeProjectId;
+            if (projectId) void terminalStore.runSnippet(projectId, language, text);
+          }}
+        >
+          <SquareTerminal size={13} />
+        </Button>
+      )}
+      <Button
+        className="code-copy"
+        variant="ghost"
+        size="compact"
+        aria-label="Copy code"
+        onClick={() => {
+          void navigator.clipboard.writeText(text);
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1_200);
+        }}
+      >
+        {copied ? <Check size={13} /> : <Copy size={13} />}
+      </Button>
+      <pre>
+        <code className={className} {...props}>
+          {children}
+        </code>
+      </pre>
+    </div>
+  );
+}
+
+export function MarkdownBody({ children }: { children: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      skipHtml
+      components={{
+        code: Code,
+        a: ({ href, ...props }) => {
+          const external = href && /^https?:\/\//i.test(href);
+          return (
+            <a
+              href={external ? href : undefined}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(event) => {
+                if (!external) event.preventDefault();
+                else if (isTauri()) {
+                  event.preventDefault();
+                  // O painel Browser da base está escondido: ligações abrem
+                  // no navegador do sistema, como qualquer pessoa espera.
+                  if (!MODO_PROGRAMADOR || event.ctrlKey || event.shiftKey || event.metaKey)
+                    void openUrl(href);
+                  else void browserStore.openUrl(href);
+                }
+              }}
+              {...props}
+            />
+          );
+        },
+      }}
+    >
+      {children}
+    </ReactMarkdown>
+  );
+}

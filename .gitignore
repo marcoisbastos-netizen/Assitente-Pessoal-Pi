@@ -1,0 +1,26 @@
+node_modules/
+dist/
+target/
+src-tauri/target/
+.vite/
+coverage/
+*.log
+*.tsbuildinfo
+.idea/
+.vscode/
+*.local
+
+# Runtime embutido gerado por scripts/preparar-runtime.* (Node+Pi+pi-code)
+src-tauri/resources/pi-runtime/*
+!src-tauri/resources/pi-runtime/README.md
+src-tauri/resources/pi-packages/*
+!src-tauri/resources/pi-packages/README.md
+
+# Binários versionados em base64 (assets-base64/); restaurados por
+# scripts/restaurar-binarios.ps1|.sh antes do build
+src/assets/mascote.webp
+src-tauri/icons/*.png
+src-tauri/icons/*.ico
+src-tauri/icons/*.icns
+src-tauri/icons/android/**/*.png
+src-tauri/icons/ios/*.png
