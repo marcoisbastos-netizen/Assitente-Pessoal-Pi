@@ -23,17 +23,17 @@ jobs:
   instalador:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Restaurar ícones e mascote (base64)
         shell: pwsh
         run: ./scripts/restaurar-binarios.ps1
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.10.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -51,10 +51,11 @@ jobs:
       - name: Instalar dependências do frontend
         run: pnpm install --frozen-lockfile
 
-      - name: Testes rápidos
-        run: |
-          pnpm test
-          cargo test --manifest-path src-tauri/Cargo.toml --lib -- biblioteca_loja:: instalador::
+      - name: Testes do frontend
+        run: pnpm test
+
+      - name: Testes do Rust (Biblioteca e instalador)
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib -- biblioteca_loja:: instalador::
 
       - name: Compilar instalador NSIS
         run: pnpm tauri build --bundles nsis
@@ -68,7 +69,7 @@ jobs:
           "$hash  $($instalador.Name)" | Set-Content "$($instalador.FullName).sha256"
           Write-Host "Instalador: $($instalador.Name) ($([math]::Round($instalador.Length/1MB,1)) MB) SHA256 $hash"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: assistente-pessoal-instalador-windows
           path: |

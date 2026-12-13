@@ -319,7 +319,7 @@ fn para_cada_monitor_fisico(mut f: impl FnMut(windows::Win32::Foundation::HANDLE
     };
     use windows::Win32::Foundation::{LPARAM, RECT};
     use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, HDC, HMONITOR};
-    use windows_core::BOOL;
+    use windows::core::BOOL;
 
     unsafe extern "system" fn recolher(
         monitor: HMONITOR,

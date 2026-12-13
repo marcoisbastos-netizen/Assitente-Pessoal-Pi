@@ -74,8 +74,8 @@ zeroize = "1"
 [target.'cfg(windows)'.dependencies]
 # Already in the dependency tree through wry; used directly for the browser
 # pane's DevTools-protocol calls (read, screenshot, input).
-webview2-com = { version = "0.38", optional = true }
-windows-core = { version = "0.61", optional = true }
+webview2-com = { version = "0.39", optional = true }
+windows-core = { version = "0.62", optional = true }
 # Passo 4d: Core Audio (volume), DDC/CI (brilho do monitor externo) e
 # SHQueryUserNotificationState (ler o estado de notificações do Windows).
 # Passo 4e: SetSuspendState (suspender) e LockWorkStation (bloquear).

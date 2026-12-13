@@ -166,10 +166,7 @@ async function abrirBase(): Promise<BaseSQLite | null> {
   if (!(await existeFicheiro(db))) return null;
   try {
     const sqlite = (await import("node:sqlite")) as unknown as {
-      DatabaseSync: new (
-        caminho: string,
-        opcoes?: { readOnly?: boolean },
-      ) => BaseSQLite;
+      DatabaseSync: new (caminho: string, opcoes?: { readOnly?: boolean }) => BaseSQLite;
     };
     return new sqlite.DatabaseSync(db, { readOnly: true });
   } catch {
@@ -186,10 +183,7 @@ async function abrirBaseEscrita(): Promise<BaseSQLite | null> {
   if (!(await existeFicheiro(db))) return null;
   try {
     const sqlite = (await import("node:sqlite")) as unknown as {
-      DatabaseSync: new (
-        caminho: string,
-        opcoes?: { readOnly?: boolean },
-      ) => BaseSQLite;
+      DatabaseSync: new (caminho: string, opcoes?: { readOnly?: boolean }) => BaseSQLite;
     };
     return new sqlite.DatabaseSync(db);
   } catch {
@@ -269,10 +263,7 @@ function correrSqliteCli(sql: string, params: unknown[]): Promise<Linha[] | null
   });
 }
 
-async function consultar(
-  sql: string,
-  params: unknown[],
-): Promise<Linha[] | null> {
+async function consultar(sql: string, params: unknown[]): Promise<Linha[] | null> {
   const base = await abrirBase();
   if (base) {
     try {
@@ -350,10 +341,7 @@ type TarefaJson = {
 
 async function lerHojeDoJson(hoje: string): Promise<Hoje | null> {
   try {
-    const raw = await fs.readFile(
-      path.join(diretorioBase(), "tarefas.json"),
-      "utf-8",
-    );
+    const raw = await fs.readFile(path.join(diretorioBase(), "tarefas.json"), "utf-8");
     const tarefas = (JSON.parse(raw) as TarefaJson[])
       .filter((t) => !t.feita && t.quando && t.quando.slice(0, 10) <= hoje)
       .sort((a, b) => (a.quando ?? "").localeCompare(b.quando ?? ""))
@@ -380,11 +368,7 @@ async function lerResumoSessao(): Promise<string | null> {
 // Carregar a vida — uma só vez por sessão, com cache
 // ------------------------------------------------------------------
 
-function textoOuAviso(
-  texto: string | null,
-  aviso: string,
-  avisos: string[],
-): string {
+function textoOuAviso(texto: string | null, aviso: string, avisos: string[]): string {
   if (texto) return texto;
   avisos.push(aviso);
   return "Ainda não definido.";
@@ -437,16 +421,8 @@ async function carregar(): Promise<Vida> {
       "A identidade ainda não foi definida na configuração inicial.",
       avisos,
     ),
-    utilizador: textoOuAviso(
-      utilizador,
-      "Ainda não há informação sobre o utilizador.",
-      avisos,
-    ),
-    memoriaRapida: textoOuAviso(
-      memoriaRapida,
-      "A memória rápida ainda está vazia.",
-      avisos,
-    ),
+    utilizador: textoOuAviso(utilizador, "Ainda não há informação sobre o utilizador.", avisos),
+    memoriaRapida: textoOuAviso(memoriaRapida, "A memória rápida ainda está vazia.", avisos),
     hoje: hojeDados,
     regras: textoOuAviso(
       regras,
@@ -506,9 +482,7 @@ function formatarHoje(hoje: Hoje, data: string): string {
     linhas.push(`- Lembrete: ${l.titulo} — ${l.quando} (${l.repeticao})`);
   }
   for (const e of hoje.eventos) {
-    linhas.push(
-      `- Evento: ${e.titulo} — ${e.inicio}${e.local ? `, ${e.local}` : ""} (${e.tipo})`,
-    );
+    linhas.push(`- Evento: ${e.titulo} — ${e.inicio}${e.local ? `, ${e.local}` : ""} (${e.tipo})`);
   }
   return linhas.join("\n");
 }
@@ -638,9 +612,7 @@ export default function (pi: ExtensionAPI) {
       let dados = await lerHoje(hoje);
       if (dados === null) dados = await lerHojeDoJson(hoje);
       if (dados === null) {
-        return resultado(
-          "Ainda não há base de dados nem tarefas — nada para hoje.",
-        );
+        return resultado("Ainda não há base de dados nem tarefas — nada para hoje.");
       }
       return resultado(formatarHoje(dados, hoje));
     },
@@ -649,8 +621,7 @@ export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "o_que_ficou_a_meio",
     label: "O que ficou a meio",
-    description:
-      "Lê o resumo da última sessão e as tarefas ainda por terminar.",
+    description: "Lê o resumo da última sessão e as tarefas ainda por terminar.",
     parameters: Type.Object({}),
     async execute() {
       const v = await vida();
@@ -668,9 +639,7 @@ export default function (pi: ExtensionAPI) {
       inicio: Type.String({
         description: "Início, em ISO (ex.: 2026-12-10 09:00)",
       }),
-      fim: Type.Optional(
-        Type.String({ description: "Fim, em ISO (opcional)" }),
-      ),
+      fim: Type.Optional(Type.String({ description: "Fim, em ISO (opcional)" })),
       local: Type.Optional(Type.String({ description: "Onde é (opcional)" })),
       notas: Type.Optional(Type.String({ description: "Notas (opcional)" })),
       tipo: Type.Optional(
@@ -684,17 +653,13 @@ export default function (pi: ExtensionAPI) {
       if (!tituloLimpo) return resultado("O evento precisa de um título.");
       const inicioData = new Date(inicio.replace(" ", "T"));
       if (Number.isNaN(inicioData.getTime())) {
-        return resultado(
-          "O início não é uma data válida (ex.: 2026-12-10 09:00).",
-        );
+        return resultado("O início não é uma data válida (ex.: 2026-12-10 09:00).");
       }
       let fimData: Date | null = null;
       if (fim && fim.trim()) {
         fimData = new Date(fim.replace(" ", "T"));
         if (Number.isNaN(fimData.getTime())) {
-          return resultado(
-            "O fim não é uma data válida (ex.: 2026-12-10 10:00).",
-          );
+          return resultado("O fim não é uma data válida (ex.: 2026-12-10 10:00).");
         }
         if (fimData < inicioData) {
           return resultado("O fim não pode ser antes do início.");
@@ -702,9 +667,7 @@ export default function (pi: ExtensionAPI) {
       }
       const tipoLimpo = (tipo ?? "outro").trim() || "outro";
       if (!["aula", "estudo_biblico", "pessoal", "outro"].includes(tipoLimpo)) {
-        return resultado(
-          "O tipo tem de ser aula, estudo_biblico, pessoal ou outro.",
-        );
+        return resultado("O tipo tem de ser aula, estudo_biblico, pessoal ou outro.");
       }
       const ok = await executar(
         `INSERT INTO eventos (id, titulo, inicio, fim, local, notas, tipo)
@@ -747,9 +710,7 @@ export default function (pi: ExtensionAPI) {
       }
       const segredo = pareceSegredo(limpo);
       if (segredo) {
-        return resultado(
-          `Não guardei: o texto ${segredo}. Isso nunca fica na memória.`,
-        );
+        return resultado(`Não guardei: o texto ${segredo}. Isso nunca fica na memória.`);
       }
       const ok = await acrescentarMemoriaRapida(limpo);
       if (!ok) return resultado("Não consegui escrever na memória rápida.");
