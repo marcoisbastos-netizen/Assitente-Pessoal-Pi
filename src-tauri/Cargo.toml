@@ -40,7 +40,7 @@ desktop = [
 tauri-build = { version = "2.5", features = [] }
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 chrono = { version = "0.4", features = ["serde"] }
 directories = "6"
 keyring = { version = "4.1", default-features = false, features = ["v1", "windows-native-keyring-store"] }
@@ -75,13 +75,13 @@ zeroize = "1"
 # Already in the dependency tree through wry; used directly for the browser
 # pane's DevTools-protocol calls (read, screenshot, input).
 webview2-com = { version = "0.39", optional = true }
-windows-core = { version = "0.62", optional = true }
+windows-core = { version = "0.101", optional = true }
 # Passo 4d: Core Audio (volume), DDC/CI (brilho do monitor externo) e
 # SHQueryUserNotificationState (ler o estado de notificações do Windows).
 # Passo 4e: SetSuspendState (suspender) e LockWorkStation (bloquear).
 # Passo 4g: WinRT UserNotificationListener (ler notificações) e
 # AppInfo/DisplayInfo (nome da app de origem).
-windows = { version = "0.61", optional = true, features = [
+windows = { version = "0.62", optional = true, features = [
   "ApplicationModel",
   "Foundation",
   "Foundation_Collections",
@@ -99,7 +99,7 @@ windows = { version = "0.61", optional = true, features = [
   "Win32_System_Variant",
   "Win32_UI_Shell",
 ] }
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
   "Win32_Foundation",
   "Win32_Security",
   "Win32_System_Console",
